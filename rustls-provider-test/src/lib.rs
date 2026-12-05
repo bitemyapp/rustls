@@ -10,6 +10,7 @@ use rustls::{ConnectionTrafficSecrets, SupportedCipherSuite};
 
 mod hash;
 mod kx;
+mod signing;
 mod sigver;
 mod tls12;
 mod tls13;
@@ -57,7 +58,7 @@ impl Report {
             kx_groups,
             signature_verification_algorithms,
             secure_random,
-            key_provider: _,
+            key_provider,
             ticketer_factory: _,
         } = under_test;
 
@@ -86,6 +87,12 @@ impl Report {
         }
 
         sigver::test(&mut r, *signature_verification_algorithms)?;
+        signing::test(
+            &mut r,
+            *key_provider,
+            *signature_verification_algorithms,
+            reference.signature_verification_algorithms,
+        )?;
         check_random(*secure_random)?;
         Ok(r)
     }
