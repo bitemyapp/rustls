@@ -10,6 +10,7 @@ use crate::error::{
 
 mod anchors;
 mod client_verifier;
+pub mod mtc;
 mod server_verifier;
 mod verify;
 
@@ -29,6 +30,11 @@ pub enum VerifierBuilderError {
     NoRootAnchors,
     /// A provided CRL could not be parsed.
     InvalidCrl(CertRevocationListError),
+    /// Two of the provided Merkle Tree certification authorities have the same ID.
+    DuplicateMerkleTreeCa,
+    /// Merkle Tree certification authorities were provided, but the crypto provider has no
+    /// cipher suite that uses SHA-256, the hash function of their issuance logs.
+    MerkleTreeHashUnavailable,
 }
 
 impl From<CertRevocationListError> for VerifierBuilderError {
@@ -42,6 +48,14 @@ impl fmt::Display for VerifierBuilderError {
         match self {
             Self::NoRootAnchors => write!(f, "no root trust anchors were provided"),
             Self::InvalidCrl(e) => write!(f, "provided CRL could not be parsed: {e:?}"),
+            Self::DuplicateMerkleTreeCa => write!(
+                f,
+                "two Merkle Tree certification authorities have the same ID"
+            ),
+            Self::MerkleTreeHashUnavailable => write!(
+                f,
+                "the crypto provider has no SHA-256 for Merkle Tree certificates"
+            ),
         }
     }
 }

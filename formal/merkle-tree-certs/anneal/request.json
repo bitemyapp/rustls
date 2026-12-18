@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "compilation": {
+    "source_root": "../../../rustls/src/webpki/mtc",
+    "crate_root": "index.rs",
+    "crate_name": "mtc_index",
+    "edition": "2024",
+    "source_files": ["index.rs"]
+  },
+  "scope": { "kind": "crate" },
+  "proof": {
+    "source_root": "..",
+    "specification": "Spec.specs",
+    "theorem": "Proof.verify",
+    "sources": [
+      { "module": "Mtc.Index", "path": "Mtc/Index.lean", "role": "specification" },
+      { "module": "Spec", "path": "anneal/Spec.lean", "role": "specification" },
+      { "module": "Model", "path": "anneal/Model.lean", "role": "proof" },
+      { "module": "Proof", "path": "anneal/Proof.lean", "role": "proof" }
+    ]
+  }
+}

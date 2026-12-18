@@ -1,0 +1,9 @@
+name = "mtc"
+defaultTargets = ["Mtc", "vectors"]
+
+[[lean_lib]]
+name = "Mtc"
+
+[[lean_exe]]
+name = "vectors"
+root = "Vectors"
