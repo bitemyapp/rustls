@@ -11,6 +11,7 @@ use crate::verify::{
     HandshakeSignatureValid, ServerIdentity, ServerVerifier, SignatureVerificationInput,
     VerifiedIdentity,
 };
+use crate::webpki::mtc::{self, LogHash, MerkleTreeCa, MerkleTreeCas};
 use crate::webpki::verify::{
     ParsedCertificate, verify_identity_signed_by_trust_anchor_impl, verify_tls12_signature,
     verify_tls13_signature,
@@ -31,12 +32,15 @@ pub struct ServerVerifierBuilder {
     unknown_revocation_policy: UnknownStatusPolicy,
     revocation_expiration_policy: ExpirationPolicy,
     supported_algs: WebPkiSupportedAlgorithms,
+    merkle_tree_cas: Vec<MerkleTreeCa>,
+    log_hash: Option<LogHash>,
 }
 
 impl ServerVerifierBuilder {
     pub(crate) fn new(
         roots: Arc<RootCertStore>,
         supported_algs: WebPkiSupportedAlgorithms,
+        log_hash: Option<LogHash>,
     ) -> Self {
         Self {
             roots,
@@ -45,7 +49,23 @@ impl ServerVerifierBuilder {
             unknown_revocation_policy: UnknownStatusPolicy::Deny,
             revocation_expiration_policy: ExpirationPolicy::Ignore,
             supported_algs,
+            merkle_tree_cas: Vec::new(),
+            log_hash,
         }
+    }
+
+    /// Also accept Merkle Tree certificates issued by the provided certification authorities.
+    /// Calling `with_merkle_tree_cas` multiple times appends the given certification
+    /// authorities to the existing collection.
+    ///
+    /// A server certificate whose signature algorithm is `id-alg-mtcProof` is verified against
+    /// these certification authorities, and never against the root certificates. Every other
+    /// server certificate is verified against the root certificates as before.
+    ///
+    /// See the [`mtc`] module for more information.
+    pub fn with_merkle_tree_cas(mut self, cas: impl IntoIterator<Item = MerkleTreeCa>) -> Self {
+        self.merkle_tree_cas.extend(cas);
+        self
     }
 
     /// Verify the revocation state of presented server certificates against the provided
@@ -111,10 +131,14 @@ impl ServerVerifierBuilder {
     ///
     /// # Errors
     /// This function will return a [`VerifierBuilderError`] if:
-    /// 1. No trust anchors have been provided.
+    /// 1. Neither trust anchors nor Merkle Tree certification authorities have been provided.
     /// 2. DER encoded CRLs have been provided that can not be parsed successfully.
+    /// 3. Two of the provided Merkle Tree certification authorities have the same ID.
+    /// 4. Merkle Tree certification authorities have been provided, and the [`CryptoProvider`]
+    ///    has no cipher suite that uses SHA-256.
     pub fn build(self) -> Result<WebPkiServerVerifier, VerifierBuilderError> {
-        if self.roots.is_empty() {
+        let merkle_tree_cas = MerkleTreeCas::new(self.merkle_tree_cas, self.log_hash)?;
+        if self.roots.is_empty() && merkle_tree_cas.is_none() {
             return Err(VerifierBuilderError::NoRootAnchors);
         }
 
@@ -125,6 +149,7 @@ impl ServerVerifierBuilder {
             self.unknown_revocation_policy,
             self.revocation_expiration_policy,
             self.supported_algs,
+            merkle_tree_cas,
         ))
     }
 }
@@ -138,6 +163,7 @@ pub struct WebPkiServerVerifier {
     unknown_revocation_policy: UnknownStatusPolicy,
     revocation_expiration_policy: ExpirationPolicy,
     supported: WebPkiSupportedAlgorithms,
+    merkle_tree_cas: Option<MerkleTreeCas>,
 }
 
 impl WebPkiServerVerifier {
@@ -150,7 +176,11 @@ impl WebPkiServerVerifier {
     ///
     /// For more information, see the [`ServerVerifierBuilder`] documentation.
     pub fn builder(roots: Arc<RootCertStore>, provider: &CryptoProvider) -> ServerVerifierBuilder {
-        ServerVerifierBuilder::new(roots, provider.signature_verification_algorithms)
+        ServerVerifierBuilder::new(
+            roots,
+            provider.signature_verification_algorithms,
+            LogHash::from_provider(provider),
+        )
     }
 
     /// Short-cut for creating a `WebPkiServerVerifier` that does not perform certificate revocation
@@ -166,6 +196,7 @@ impl WebPkiServerVerifier {
             UnknownStatusPolicy::Allow,
             ExpirationPolicy::Ignore,
             supported_algs,
+            None,
         )
     }
 
@@ -180,6 +211,8 @@ impl WebPkiServerVerifier {
     ///   are handled when `crls` are provided.
     /// * `supported` is the set of supported algorithms that will be used for
     ///   certificate verification and TLS handshake signature verification.
+    /// * `merkle_tree_cas` are the certification authorities to trust for issuing
+    ///   Merkle Tree certificates, if any.
     pub(crate) fn new(
         roots: impl Into<Arc<RootCertStore>>,
         crls: Vec<CertRevocationList<'static>>,
@@ -187,6 +220,7 @@ impl WebPkiServerVerifier {
         unknown_revocation_policy: UnknownStatusPolicy,
         revocation_expiration_policy: ExpirationPolicy,
         supported: WebPkiSupportedAlgorithms,
+        merkle_tree_cas: Option<MerkleTreeCas>,
     ) -> Self {
         Self {
             roots: roots.into(),
@@ -195,6 +229,7 @@ impl WebPkiServerVerifier {
             unknown_revocation_policy,
             revocation_expiration_policy,
             supported,
+            merkle_tree_cas,
         }
     }
 }
@@ -202,7 +237,8 @@ impl WebPkiServerVerifier {
 impl ServerVerifier for WebPkiServerVerifier {
     /// Will verify the certificate is valid in the following ways:
     ///
-    /// - Signed by a trusted [`RootCertStore`] CA
+    /// - Signed by a trusted [`RootCertStore`] CA, or, for a Merkle Tree certificate, issued
+    ///   by a trusted [`MerkleTreeCa`]
     /// - Not Expired
     /// - Valid for DNS entry
     /// - Valid revocation status (if applicable).
@@ -241,16 +277,23 @@ impl ServerVerifier for WebPkiServerVerifier {
             )
         };
 
-        // Note: we use the crate-internal `_impl` fn here in order to provide revocation
-        // checking information, if applicable.
-        let expiry = verify_identity_signed_by_trust_anchor_impl(
-            &cert,
-            &self.roots,
-            &certificates.intermediates,
-            revocation,
-            identity.now,
-            self.supported.all,
-        )?;
+        let expiry = match &self.merkle_tree_cas {
+            // A Merkle Tree certificate has a proof in place of a signature, which only its
+            // certification authority's configuration can check: the roots never apply to it.
+            Some(cas) if mtc::is_merkle_tree_certificate(&certificates.end_entity) => {
+                cas.verify_server_certificate(&cert, revocation, identity.now, self.supported.all)?
+            }
+            // Note: we use the crate-internal `_impl` fn here in order to provide revocation
+            // checking information, if applicable.
+            _ => verify_identity_signed_by_trust_anchor_impl(
+                &cert,
+                &self.roots,
+                &certificates.intermediates,
+                revocation,
+                identity.now,
+                self.supported.all,
+            )?,
+        };
 
         verify_server_name(&cert, identity.server_name)?;
         Ok(VerifiedIdentity::assertion(

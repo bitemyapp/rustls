@@ -410,6 +410,8 @@ pub use crate::verify::{DigitallySignedStruct, DistinguishedName, SignerPublicKe
 pub use crate::versions::{ALL_VERSIONS, DEFAULT_VERSIONS, SupportedProtocolVersion};
 #[cfg(feature = "webpki")]
 pub use crate::webpki::RootCertStore;
+#[cfg(feature = "webpki")]
+pub use crate::webpki::mtc;
 
 /// Items for use in a client.
 pub mod client;
