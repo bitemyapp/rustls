@@ -1,0 +1,125 @@
+{
+  "Version": "plants-07",
+  "ID": "32473.1",
+  "LogNumber": 1,
+  "Cosigners": [
+    {"CosignerID": "32473.1", "SignatureAlgorithm": "mldsa44", "PrivateKey": "MDQCAQAwCwYJYIZIAWUDBAMRBCKAIJdHa4d6LXFHJF7vv4T6zGjwKrSY2nCqqRkzEJ5E4Ne+"},
+    {"CosignerID": "32473.2.1", "SignatureAlgorithm": "ecdsa_p256_sha256", "PrivateKey": "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgSNYvg1DRrpotNBNE6/SxfpU0xuxxPM145nVC6aQyJXOhRANCAAT7nr1ci+TNSshY+PFjni6Kppvrx4F4OgwOeeSxnY/A8Mlz608WRzSlQ9D7Ldu+GzpE4q6yMlUDioe+2J/VFni0"},
+    {"CosignerID": "32473.2.2", "SignatureAlgorithm": "mldsa65", "PrivateKey": "MDQCAQAwCwYJYIZIAWUDBAMSBCKAILjC/tXA/G1DTv8JWaGOrWgIZeIRq0cVwZEW+hlLMj1l"},
+    {"CosignerID": "32473.2.3", "SignatureAlgorithm": "ed25519", "PrivateKey": "MC4CAQAwBQYDK2VwBCIEIMW6DPayxBcau2nJhanPGhPiL+AucNodX5CVyVmqpDeE"},
+    {"CosignerID": "32473.2.4", "SignatureAlgorithm": "mldsa87", "PrivateKey": "MDQCAQAwCwYJYIZIAWUDBAMTBCKAIMazlWQ5lAPdKXIfIK4/C83SMGJH8MjxqpLMFd7tdtAP"},
+    {"CosignerID": "66000.1", "SignatureAlgorithm": "mldsa44", "PrivateKey": "MDQCAQAwCwYJYIZIAWUDBAMRBCKAINbNdjtMcAYZ8KI/zDSPyQKLcR/F3UImzaqVwYLoeu00"}
+  ],
+  "CACert": {
+    "NotBefore": "2020-01-01T00:00:00Z",
+    "NotAfter": "2049-12-31T23:59:59Z",
+    "IsCA": true,
+    "KeyUsage": ["CertSign"],
+    "MinSerial": {"Log": 1, "Index": 0},
+    "MaxSerial": {"Log": 1, "Index": 281474976710655}
+  },
+  "Entries": [
+    {
+      "Repeat": 5,
+      "PublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEs1Ky0un1QVfer97uynsD35c3GrlMAjlq0jR21pzzZ53xZOJ5QB0hnOh2KqiUezp4lYVEd2p/tW06SCcRZ96QLg==",
+      "NotBefore": "2020-01-01T00:00:00Z",
+      "NotAfter": "2049-12-31T23:59:59Z",
+      "DNSNames": ["filler.example"],
+      "KeyUsage": ["DigitalSignature"],
+      "ExtKeyUsage": ["ServerAuth"]
+    },
+    {
+      "PublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEs1Ky0un1QVfer97uynsD35c3GrlMAjlq0jR21pzzZ53xZOJ5QB0hnOh2KqiUezp4lYVEd2p/tW06SCcRZ96QLg==",
+      "NotBefore": "2020-01-01T00:00:00Z",
+      "NotAfter": "2049-12-31T23:59:59Z",
+      "DNSNames": ["testserver.com", "localhost"],
+      "KeyUsage": ["DigitalSignature"],
+      "ExtKeyUsage": ["ServerAuth"],
+      "Checkpoints": ["standalone"],
+      "Certificates": [
+        {"Checkpoint": "standalone", "Cosigners": ["32473.1"]},
+        {"Checkpoint": "standalone", "Cosigners": ["32473.1", "32473.2.1"]},
+        {"Checkpoint": "standalone", "Cosigners": ["32473.1", "32473.2.1", "32473.2.2", "32473.2.3", "32473.2.4", "66000.1"]},
+        {"Checkpoint": "standalone", "Cosigners": ["32473.2.1", "32473.2.2"]},
+        {"Checkpoint": "landmark"},
+        {"Checkpoint": "standalone", "Cosigners": ["32473.1"], "BitFlipProof": true},
+        {"Checkpoint": "standalone", "Cosigners": ["32473.1"], "UnusedBit": true},
+        {"Checkpoint": "standalone", "Cosigners": ["32473.2.2", "32473.1", "32473.2.1"], "DontSortCosigners": true},
+        {
+          "Checkpoint": "standalone",
+          "Cosigners": ["32473.1"],
+          "ExtraCosignatures": [
+            {"CosignerID": "32473.0", "Signature": ""},
+            {"CosignerID": "32473.4.5.6", "Signature": "AA=="}
+          ]
+        },
+        {"SubtreeStart": 0, "SubtreeEnd": 8, "Cosigners": ["32473.1", "32473.2.3"]},
+        {"Checkpoint": "standalone", "Cosigners": ["32473.1"], "OverrideTBSSignatureAlgorithm": "MAUGAytlcA=="}
+      ]
+    },
+    {"Null": true},
+    {
+      "PublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEs1Ky0un1QVfer97uynsD35c3GrlMAjlq0jR21pzzZ53xZOJ5QB0hnOh2KqiUezp4lYVEd2p/tW06SCcRZ96QLg==",
+      "NotBefore": "2020-01-01T00:00:00Z",
+      "NotAfter": "2049-12-31T23:59:59Z",
+      "DNSNames": ["testserver.com"],
+      "KeyUsage": ["DigitalSignature"],
+      "ExtKeyUsage": ["ServerAuth"],
+      "MTCEntryExtensions": "/wAAA2FiYw==",
+      "Certificates": [
+        {"Checkpoint": "standalone", "Cosigners": ["32473.1"]},
+        {"Checkpoint": "landmark"}
+      ]
+    },
+    {
+      "PublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEs1Ky0un1QVfer97uynsD35c3GrlMAjlq0jR21pzzZ53xZOJ5QB0hnOh2KqiUezp4lYVEd2p/tW06SCcRZ96QLg==",
+      "NotBefore": "2020-01-01T00:00:00Z",
+      "NotAfter": "2049-12-31T23:59:59Z",
+      "DNSNames": ["testserver.com"],
+      "KeyUsage": ["DigitalSignature"],
+      "ExtKeyUsage": ["1.3.6.1.5.5.7.3.2"],
+      "Certificates": [{"Checkpoint": "standalone", "Cosigners": ["32473.1"]}]
+    },
+    {
+      "PublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEs1Ky0un1QVfer97uynsD35c3GrlMAjlq0jR21pzzZ53xZOJ5QB0hnOh2KqiUezp4lYVEd2p/tW06SCcRZ96QLg==",
+      "NotBefore": "2020-01-01T00:00:00Z",
+      "NotAfter": "2021-01-01T00:00:00Z",
+      "DNSNames": ["testserver.com"],
+      "KeyUsage": ["DigitalSignature"],
+      "ExtKeyUsage": ["ServerAuth"],
+      "Certificates": [{"Checkpoint": "standalone", "Cosigners": ["32473.1"]}]
+    },
+    {
+      "Repeat": 2,
+      "PublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEs1Ky0un1QVfer97uynsD35c3GrlMAjlq0jR21pzzZ53xZOJ5QB0hnOh2KqiUezp4lYVEd2p/tW06SCcRZ96QLg==",
+      "NotBefore": "2020-01-01T00:00:00Z",
+      "NotAfter": "2049-12-31T23:59:59Z",
+      "DNSNames": ["filler.example"],
+      "KeyUsage": ["DigitalSignature"],
+      "ExtKeyUsage": ["ServerAuth"]
+    },
+    {
+      "PublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEs1Ky0un1QVfer97uynsD35c3GrlMAjlq0jR21pzzZ53xZOJ5QB0hnOh2KqiUezp4lYVEd2p/tW06SCcRZ96QLg==",
+      "NotBefore": "2020-01-01T00:00:00Z",
+      "NotAfter": "2049-12-31T23:59:59Z",
+      "DNSNames": ["testserver.com"],
+      "KeyUsage": ["DigitalSignature"],
+      "ExtKeyUsage": ["ServerAuth"],
+      "Checkpoints": ["standalone", "landmark"],
+      "Certificates": [
+        {"Checkpoint": "standalone", "Cosigners": ["32473.1", "32473.2.2"]},
+        {"Checkpoint": "landmark"}
+      ]
+    },
+    {
+      "Subject": {"CommonName": "Merkle Tree subordinate"},
+      "PublicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEC+U48MSA/hZEt0hF28PF5E/WUojUMtwFFvjVjCHXKF9t2nKJA3BQjPcgQx8ijN2VdTlzxXO/7mWE/VNy3U2AfA==",
+      "NotBefore": "2020-01-01T00:00:00Z",
+      "NotAfter": "2049-12-31T23:59:59Z",
+      "IsCA": true,
+      "KeyUsage": ["CertSign", "CRLSign"],
+      "Checkpoints": ["standalone"],
+      "Certificates": [{"Checkpoint": "standalone", "Cosigners": ["32473.1"]}]
+    }
+  ]
+}

@@ -18,6 +18,8 @@ mod tests_with_aws_lc_rs {
     mod kernel;
     #[path = "api/kx.rs"]
     mod kx;
+    #[path = "api/merkle_tree_certs.rs"]
+    mod merkle_tree_certs;
     #[path = "api/quic.rs"]
     mod quic;
     #[path = "api/raw_keys.rs"]
