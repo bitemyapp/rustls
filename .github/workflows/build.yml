@@ -34,8 +34,7 @@ jobs:
           - nightly
         os:
           - ubuntu-latest
-          # aka ubuntu-latest-arm
-          - ubuntu-24.04-arm64-8x
+          - ubuntu-24.04-arm
           - windows-latest
           - macos-latest
         exclude:
@@ -51,6 +50,14 @@ jobs:
           # and never use macos/windows for merge checks
           - os: ${{ github.event_name == 'merge_group' && 'windows-latest' }}
           - os: ${{ github.event_name == 'merge_group' && 'macos-latest' }}
+        include:
+          # this fork has been given no macos-latest runner; try the other macOS images
+          - os: macos-15
+            rust: stable
+          - os: macos-15-intel
+            rust: stable
+          - os: macos-26-intel
+            rust: stable
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -111,7 +118,7 @@ jobs:
 
   msrv:
     name: MSRV
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -126,7 +133,7 @@ jobs:
 
   features:
     name: Features
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -167,7 +174,7 @@ jobs:
 
   bogo:
     name: BoGo test suite
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -196,7 +203,7 @@ jobs:
 
   fuzz:
     name: Smoke-test fuzzing targets
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -223,7 +230,7 @@ jobs:
 
   benchmarks:
     name: Run benchmarks
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -248,7 +255,7 @@ jobs:
 
   docs:
     name: Check for documentation errors
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -283,7 +290,7 @@ jobs:
 
   coverage:
     name: Measure coverage
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     if: github.event_name != 'merge_group'
     steps:
       - name: Checkout sources
@@ -313,7 +320,7 @@ jobs:
 
   minver:
     name: Check minimum versions of direct dependencies
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -359,7 +366,7 @@ jobs:
 
   format:
     name: Format
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -378,7 +385,7 @@ jobs:
 
   format-unstable:
     name: Format (unstable)
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -399,7 +406,7 @@ jobs:
 
   clippy:
     name: Clippy
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -418,7 +425,7 @@ jobs:
 
   clippy-nightly:
     name: Clippy (Nightly)
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -440,7 +447,7 @@ jobs:
 
   check-external-types:
     name: Validate external types appearing in public API
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -461,7 +468,7 @@ jobs:
 
   openssl-tests:
     name: ${{ matrix.name }}
-    runs-on: ubuntu-24.04-arm64-8x
+    runs-on: ubuntu-24.04-arm
     strategy:
       fail-fast: false
       matrix:
